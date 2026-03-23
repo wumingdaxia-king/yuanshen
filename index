@@ -1,36 +1,50 @@
 import streamlit as st
 from pathlib import Path
 import base64
+import random
 from streamlit.components.v1 import html
 
-# ---------- 页面配置 ----------
-st.set_page_config(page_title="提瓦特旅行纪 · 主页")
+# ========== 页面配置（只调用一次） ==========
+st.set_page_config(page_title="提瓦特旅行纪", layout="wide")
 
-# ---------- 背景图 ----------
+# ========== 初始化页面状态 ==========
+if "page" not in st.session_state:
+    st.session_state.page = "home"
+
+# ========== 侧边栏导航 ==========
+with st.sidebar:
+    st.title("🗺️ 七国之旅")
+    st.markdown("---")
+    
+    # 创建七国按钮
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("🏠 主页", use_container_width=True):
+            st.session_state.page = "home"
+        if st.button("🍃 蒙德", use_container_width=True):
+            st.session_state.page = "mondstadt"
+        if st.button("🏮 璃月", use_container_width=True):
+            st.session_state.page = "liyue"
+        if st.button("⚡ 稻妻", use_container_width=True):
+            st.session_state.page = "inazuma"
+    with col2:
+        if st.button("📚 须弥", use_container_width=True):
+            st.session_state.page = "sumeru"
+        if st.button("🎭 枫丹", use_container_width=True):
+            st.session_state.page = "fontaine"
+        if st.button("🔥 纳塔", use_container_width=True):
+            st.session_state.page = "natlan"
+        if st.button("❄️ 至冬", use_container_width=True):
+            st.session_state.page = "snezhnaya"
+    
+    st.markdown("---")
+    st.caption("✨ 提瓦特旅行纪 · 七国巡礼")
+
+# ========== 辅助函数 ==========
 def get_img_base64(img_path: str) -> str:
     img = Path(img_path)
     return base64.b64encode(img.read_bytes()).decode() if img.exists() else ""
 
-bg_base64 = get_img_base64("images/原神.jpg")
-st.markdown(
-    f"""
-    <style>
-    .stApp {{
-        background-image: linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)),
-                          url("data:image/jpg;base64,{bg_base64}");
-        background-size: cover; background-position: center;
-    }}
-    .main .block-container {{
-        background-color: rgba(255,255,255,0.8);
-        border-radius: 15px; padding: 2rem; margin-top: 2rem; backdrop-filter: blur(3px);
-    }}
-    h1 {{ color: #333 !important; }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-# ---------- 音乐 ----------
 def autoplay_audio(file_path: str):
     if not Path(file_path).exists():
         return
@@ -50,1248 +64,846 @@ def autoplay_audio(file_path: str):
         }});
         </script>
         <div id="musicHint" style="display:none;position:fixed;bottom:20px;right:20px;
-             background:white;padding:10px;border-radius:10px;cursor:pointer"
+             background:white;padding:10px;border-radius:10px;cursor:pointer;z-index:9999"
              onclick="this.style.display='none';document.getElementById('bgMusic').play();">
             ▶️ 点击播放音乐
         </div>
         """
     )
 
-autoplay_audio("music/主题曲《经过》.mp3")
-
-# ---------- 正文 ----------
-st.write("# 提瓦特旅行纪")
-
-
-
-# ---------- 故事描述（去掉了重复国家列表） ----------
-st.markdown(
-    """
-<div style="padding: 20px;">
-<h3 style="color: #555;">这是一个不同以往的传奇故事：</h3>
-<ul style="font-size: 1.1rem; line-height: 2;">
-<li><b style="color: #00CED1;">见证自由的囚笼</b> - 蒙德的风吹散了旧日的枷锁</li>
-<li><b style="color: #FFD700;">目睹契约的陨落</b> - 璃月的磐石终将风化</li>
-<li><b style="color: #9370DB;">跨越永恒的封锁</b> - 稻妻的雷光划破长夜</li>
-<li><b style="color: #32CD32;">触碰智慧的边界</b> - 须弥的雨林藏着禁忌</li>
-<li><b style="color: #1E90FF;">审判正义的罪孽</b> - 枫丹的法庭上演闹剧</li>
-<li><b style="color: #FF69B4;">助燃战争的余烬</b> - 纳塔的火焰永不熄灭</li>
-<li><b style="color: #FF1493;">抵达爱的理想乡</b> - 至冬的冰雪终将融化</li>
-</ul>
-</div>
-    """,
-    unsafe_allow_html=True,
-)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置蒙德风格页面 =====
-st.set_page_config(
-    page_title="【自由】蒙德",
-    page_icon="🍃",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
+# ========== 主页 ==========
+def home_page():
+    bg_base64 = get_img_base64("images/原神.jpg")
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            background-image: linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)),
+                              url("data:image/jpg;base64,{bg_base64}");
+            background-size: cover; background-position: center;
+        }}
+        .main .block-container {{
+            background-color: rgba(255,255,255,0.8);
+            border-radius: 15px; padding: 2rem; margin-top: 2rem; backdrop-filter: blur(3px);
+        }}
+        h1 {{ color: #333 !important; }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
     
-background_image = get_base64_of_image("images/蒙德.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-8px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #2d5d8e;
-    text-shadow: 0 0 5px rgba(255,255,255,0.7);
-    font-family: 'Times New Roman', serif;
-    margin-bottom: 0.5rem !important;  /* 减小底部间距 */
-    padding: 0.8rem;
-    background: rgba(255,255,255,0.2);
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-}}
-
-/* 紧凑布局调整 */
-div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
-    gap: 0.2rem !important;
-}}
-h1 {{
-    margin-top: 0.2rem !important;
-}}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字 =====
-st.markdown("""
-<div class="bouncing-text">
-    守护自由城邦千年的巨龙，终于对自由产生了迷茫。被「自由」之神命令的自由，还能称之为自由吗？
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 风车旋转动画 =====
-st.markdown("""
-<style>
-@keyframes windmill-rotate {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-.windmill {
-    position: fixed;
-    font-size: 40px;
-    animation: windmill-rotate 8s linear infinite;
-    z-index: 1000;
-    text-shadow: 0 0 10px rgba(255,255,255,0.5);
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 放置4个风车在不同位置
-windmill_positions = [(10, 15), (85, 25), (20, 70), (75, 60)]
-for i, (left, top) in enumerate(windmill_positions):
-    speed = random.uniform(6, 10)
-    st.markdown(
-        f'<div class="windmill" style="left: {left}%; top: {top}%; animation-duration: {speed}s;">🎡</div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 蒲公英飘落动画 =====
-st.markdown("""
-<style>
-@keyframes dandelion-fall {
-    0% { 
-        top: -50px; 
-        transform: rotate(0deg) translateX(0);
-        opacity: 0;
-    }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { 
-        top: 100vh; 
-        transform: rotate(120deg) translateX(30px);
-        opacity: 0;
-    }
-}
-.dandelion {
-    position: fixed;
-    font-size: 18px;
-    animation: dandelion-fall linear infinite;
-    z-index: 999;
-    pointer-events: none;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成25朵蒲公英
-for _ in range(25):
-    left = random.uniform(-5, 105)
-    duration = random.uniform(12, 25)
-    delay = random.uniform(0, 20)
-    st.markdown(
-        f'<div class="dandelion" style="left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">🌾</div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 6. 西风骑士团徽章装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #2d5d8e;">🛡️</div>
-""", unsafe_allow_html=True)
-
-# ===== 7. 音乐播放（带风场特效） =====
-st.write("# 🍃 蒙德音乐")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐
-    st.audio("music/蒙德音乐.mp3", format="audio/mp3")
-
-    # 添加风场特效
-    st.markdown("""
-    <style>
-    @keyframes wind-effect {
-        0% { background-position: 0% 50%; }
-        100% { background-position: 100% 50%; }
-    }
-    .wind-active {
-        animation: wind-effect 2s linear;
-        background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
-        background-size: 200% 100%;
-    }
-    </style>
-    <script>
-    document.body.classList.add('wind-active');
-    setTimeout(() => { document.body.classList.remove('wind-active'); }, 2000);
-    </script>
-    """, unsafe_allow_html=True)
-
-# ===== 8. MV播放 =====
-st.write("### 🎵 蒙德宣传片")
-st.video("music/蒙德宣传片.mp4")
-
-# ===== 9. 蒙德特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #2d5d8e; font-family: 'Times New Roman', serif; text-shadow: 0 0 3px rgba(255,255,255,0.5);">
-    「终点并不意味着一切，在抵达终点之前，用你的眼睛，多多观察这个世界吧。」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置璃月风格页面 =====
-st.set_page_config(
-    page_title="【契约】璃月",
-    page_icon="🏮",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
+    autoplay_audio("music/主题曲《经过》.mp3")
     
-background_image = get_base64_of_image("images/璃月.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-8px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #f5d742;
-    text-shadow: 0 0 5px rgba(0,0,0,0.7);
-    font-family: 'SimSun', serif;
-    margin-bottom: 0.5rem !important;
-    padding: 0.8rem;
-    background: rgba(0,0,0,0.3);
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-}}
-
-/* 紧凑布局调整 */
-div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
-    gap: 0.2rem !important;
-}}
-h1 {{
-    margin-top: 0.2rem !important;
-}}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字 =====
-st.markdown("""
-<div class="bouncing-text">
-    众目睽睽之下，「契约」之神遭人谋杀。在最后的时刻，他将签订终结一切契约的契约。
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 霄灯升空动画 =====
-st.markdown("""
-<style>
-@keyframes lantern-rise {
-    0% { 
-        bottom: -50px; 
-        transform: scale(0.5);
-        opacity: 0;
-    }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { 
-        bottom: 100vh; 
-        transform: scale(1.2);
-        opacity: 0;
-    }
-}
-.lantern {
-    position: fixed;
-    font-size: 28px;
-    animation: lantern-rise ease-in infinite;
-    z-index: 1000;
-    text-shadow: 0 0 15px #ff6b6b;
-    pointer-events: none;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成20盏霄灯
-for _ in range(20):
-    left = random.uniform(-5, 105)
-    duration = random.uniform(15, 25)
-    delay = random.uniform(0, 30)
-    st.markdown(
-        f'<div class="lantern" style="left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">🏮</div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 璃月港牌坊装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #f5d742;">⛩️</div>
-""", unsafe_allow_html=True)
-
-# ===== 6. 音乐播放 =====
-st.write("# 🏮 璃月音乐")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐
-    st.audio("music/璃月音乐.mp3", format="audio/mp3")
-
-# ===== 7. MV播放 =====
-st.write("### 🎇 璃月风光")
-st.video("music/璃月宣传片.mp4")
-
-# ===== 8. 璃月特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #f5d742; font-family: 'SimSun', serif; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
-    「璃月千年，契约永存」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置稻妻风格页面 =====
-st.set_page_config(
-    page_title="稻妻鸣神岛",
-    page_icon="⚡",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
+    st.write("# 提瓦特旅行纪")
     
-background_image = get_base64_of_image("images/稻妻.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.4);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-10px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #ff66b2;
-    text-shadow: 0 0 8px rgba(0,0,0,0.7);
-    font-family: 'MS Mincho', serif;
-    margin-bottom: 2rem;
-    padding: 1rem;
-    background: rgba(0,0,0,0.3);
-    border-radius: 10px;
-}}
-
-@keyframes lightning {{
-    0% {{ opacity: 0; }}
-    2% {{ opacity: 0.6; }}
-    4% {{ opacity: 0; }}
-    30% {{ opacity: 0; }}
-    32% {{ opacity: 0.3; }}
-    34% {{ opacity: 0; }}
-    100% {{ opacity: 0; }}
-}}
-.lightning {{
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: white;
-    animation: lightning 8s infinite;
-    pointer-events: none;
-    z-index: -1;
-}}
-</style>
-<div class="lightning"></div>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字 =====
-st.markdown("""
-<div class="bouncing-text">
-    将军长生不灭，幕府锁国之期亦无尽头。追求「永恒」之神，在世人眼中见到了怎样的永恒？
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 樱花飘落动画 =====
-st.markdown("""
-<style>
-@keyframes sakura-fall {
-    0% { 
-        top: -50px; 
-        transform: rotate(0deg) translateX(0);
-        opacity: 0;
-    }
-    10% {
-        opacity: 1;
-    }
-    90% {
-        opacity: 1;
-    }
-    100% { 
-        top: 100vh; 
-        transform: rotate(360deg) translateX(50px);
-        opacity: 0;
-    }
-}
-.sakura {
-    position: fixed;
-    font-size: 24px;
-    animation: sakura-fall linear infinite;
-    z-index: 1000;
-    text-shadow: 0 0 5px #ff66b2;
-    pointer-events: none;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成30片樱花
-for _ in range(30):
-    left = random.uniform(-5, 105)
-    duration = random.uniform(10, 20)
-    delay = random.uniform(0, 15)
-    rotation = random.uniform(2, 5)
     st.markdown(
-        f'<div class="sakura" style="left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">🌸</div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 稻妻神社装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 40px; z-index: 1000; color: #ff66b2;">⛩️</div>
-""", unsafe_allow_html=True)
-
-# ===== 6. 音乐播放（带雷电触发效果） =====
-st.write("# ⚡ 稻妻音乐")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐
-    st.audio("music/稻妻音乐.mp3", format="audio/mp3")
-    
-    # 添加闪电特效
-    st.markdown("""
-    <script>
-    function flash() {
-        document.body.style.backgroundColor = "white";
-        setTimeout(() => { document.body.style.backgroundColor = ""; }, 100);
-    }
-    setTimeout(flash, 300);
-    setTimeout(flash, 800);
-    </script>
-    """, unsafe_allow_html=True)
-
-# ===== 7. MV播放 =====
-st.write("### 🎆 稻妻宣传片")
-st.video("music/稻妻宣传片.mp4")
-
-# ===== 8. 稻妻特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #ff66b2; font-family: 'MS Mincho', serif;
-            text-shadow: 0 0 5px rgba(0,0,0,0.5);">
-    「浮世景色百千年依旧，人之在世却如白露与泡影。」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置须弥风格页面 =====
-st.set_page_config(
-    page_title="【智慧】须弥",
-    page_icon="📚",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
-    
-background_image = get_base64_of_image("images/须弥.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-8px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #2e8b57;
-    text-shadow: 0 0 5px rgba(0,0,0,0.7);
-    font-family: 'Georgia', serif;
-    margin-bottom: 0.5rem !important;
-    padding: 0.8rem;
-    background: rgba(0,0,0,0.3);
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-}}
-
-/* 紧凑布局调整 */
-div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
-    gap: 0.2rem !important;
-}}
-h1 {{
-    margin-top: 0.2rem !important;
-}}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字 =====
-st.markdown("""
-<div class="bouncing-text">
-    智慧是「智慧」之神的敌人，知识是无知之海表面漂浮的诱饵。学城的学者正在催生愚行，而神的智慧对此并无意见。
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 知识星轨动画 =====
-st.markdown("""
-<style>
-@keyframes knowledge-orbit {
-    0% { transform: rotate(0deg) translateX(80px) rotate(0deg); opacity: 0; }
-    50% { opacity: 1; }
-    100% { transform: rotate(360deg) translateX(80px) rotate(-360deg); opacity: 0; }
-}
-.knowledge-orbit {
-    position: fixed;
-    font-size: 18px;
-    animation: knowledge-orbit linear infinite;
-    z-index: 1000;
-    pointer-events: none;
-    color: #2e8b57;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成5个知识星轨
-for i in range(5):
-    top = random.uniform(20, 80)
-    left = random.uniform(20, 80)
-    duration = random.uniform(30, 60)
-    delay = random.uniform(0, 15)
-    st.markdown(
-        f'<div class="knowledge-orbit" style="top: {top}%; left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">✧</div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 智慧宫装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #2e8b57;">🏛️</div>
-""", unsafe_allow_html=True)
-
-# ===== 6. 音乐播放 =====
-st.write("# 📚 须弥音乐")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐
-    st.audio("music/须弥音乐.mp3", format="audio/mp3")
-
-# ===== 7. MV播放 =====
-st.write("### 🏜️ 须弥宣传片")
-st.video("music/须弥宣传片.mp4")
-
-# ===== 8. 须弥特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #2e8b57; font-family: 'Georgia', serif; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
-    「让世界，彻底遗忘我」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置枫丹风格页面 =====
-st.set_page_config(
-    page_title="【正义】枫丹",
-    page_icon="🎭",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
-    
-background_image = get_base64_of_image("images/枫丹.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-8px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #fffacd;
-    text-shadow: 0 0 5px rgba(0,0,0,0.7);
-    font-family: 'Times New Roman', serif;
-    margin-bottom: 0.5rem !important;
-    padding: 0.8rem;
-    background: rgba(0,0,0,0.3);
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-}}
-
-/* 紧凑布局调整 */
-div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
-    gap: 0.2rem !important;
-}}
-h1 {{
-    margin-top: 0.2rem !important;
-}}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字 =====
-st.markdown("""
-<div class="bouncing-text">
-    「正义」之神热爱法庭上的一切闹剧，甚至渴求审判诸神。但她非常明白，唯有「天理」不可与之为敌。
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 水波纹动画 =====
-st.markdown("""
-<style>
-@keyframes water-ripple {
-    0% { transform: scale(0); opacity: 0.8; }
-    100% { transform: scale(3); opacity: 0; }
-}
-.water-ripple {
-    position: fixed;
-    border: 2px solid rgba(255,255,255,0.3);
-    border-radius: 50%;
-    animation: water-ripple 4s infinite;
-    pointer-events: none;
-    z-index: -1;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 添加5个水波纹
-for _ in range(5):
-    size = random.randint(100, 300)
-    left = random.uniform(0, 100)
-    top = random.uniform(0, 100)
-    delay = random.uniform(0, 4)
-    st.markdown(
-        f'<div class="water-ripple" style="width: {size}px; height: {size}px; left: {left}%; top: {top}%; animation-delay: {delay}s;"></div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 歌剧院装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #fffacd;">🎭</div>
-""", unsafe_allow_html=True)
-
-# ===== 6. 音乐播放 =====
-st.write("# 🎻 枫丹歌剧")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐
-    st.audio("music/枫丹音乐.mp3", format="audio/mp3")
-
-# ===== 7. MV播放 =====
-st.write("### 🏛️ 枫丹宣传片")
-st.video("music/枫丹宣传片.mp4")
-
-# ===== 8. 枫丹特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #fffacd; font-family: 'Times New Roman', serif; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
-    「一直以来辛苦你了，请如我理想中那样，以人类的身份，幸福地活下去吧。」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置纳塔风格页面 =====
-st.set_page_config(
-    page_title="纳塔战神之地",
-    page_icon="🔥",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
-    
-background_image = get_base64_of_image("images/纳塔.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-8px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #FFD700;
-    text-shadow: 0 0 5px rgba(0,0,0,0.7);
-    font-family: 'Papyrus', fantasy;
-    margin-bottom: 0.5rem !important;
-    padding: 0.8rem;
-    background: rgba(0,0,0,0.3);
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-}}
-
-/* 紧凑布局调整 */
-div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
-    gap: 0.2rem !important;
-}}
-h1 {{
-    margin-top: 0.2rem !important;
-}}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字 =====
-st.markdown("""
-<div class="bouncing-text">
-    战争的规则刻写在生物体内，败者成为战火的余烬，而胜者重燃。「战争」之神将这秘密告知旅人，因为她有这样做的理由。
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 火星飘落动画 =====
-st.markdown("""
-<style>
-@keyframes ember-fall {
-    0% { top: -50px; opacity: 0; }
-    20% { opacity: 1; }
-    100% { top: 100vh; opacity: 0; }
-}
-.ember {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    background: radial-gradient(circle, #FF8C00 0%, #FF4500 100%);
-    border-radius: 50%;
-    animation: ember-fall linear infinite;
-    z-index: 1000;
-    pointer-events: none;
-    filter: blur(0.5px);
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成40个火星
-for _ in range(40):
-    left = random.uniform(0, 100)
-    size = random.uniform(3, 10)
-    duration = random.uniform(5, 15)
-    delay = random.uniform(0, 20)
-    st.markdown(
-        f'<div class="ember" style="left: {left}%; width: {size}px; height: {size}px; animation-duration: {duration}s; animation-delay: {delay}s;"></div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 战纹装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #FFD700;">⚔️</div>
-""", unsafe_allow_html=True)
-
-# ===== 6. 音乐播放 =====
-st.write("# 🔥 纳塔战歌")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐
-    st.audio("music/纳塔音乐.mp3", format="audio/mp3")
-
-# ===== 7. MV播放 =====
-st.write("### 🌋 纳塔风光")
-st.video("music/纳塔宣传片.mp4")
-
-# ===== 8. 纳塔特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #FFD700; font-family: 'Papyrus', fantasy; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
-    「为了纳塔！」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-import base64
-
-# ===== 1. 设置挪德卡莱风格页面 =====
-st.set_page_config(
-    page_title="挪德卡莱",
-    page_icon="❄️",
-    layout="wide"
-)
-
-# ===== 2. 自定义背景图设置 =====
-def get_base64_of_image(file_path):
-    with open(file_path, "rb") as img_file:
-        return base64.b64encode(img_file.read()).decode()
-    
-background_image = get_base64_of_image("images/挪德卡莱.jpg")
-
-st.markdown(f"""
-<style>
-.stApp {{
-    background-image: url("data:image/jpg;base64,{background_image}");
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
-}}
-
-/* 半透明遮罩增强文字可读性 */
-.stApp::before {{
-    content: "";
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.3);
-    z-index: -1;
-}}
-
-/* 跳动的文字效果 */
-@keyframes bounce {{
-    0%, 100% {{ transform: translateY(0); }}
-    50% {{ transform: translateY(-8px); }}
-}}
-.bouncing-text {{
-    animation: bounce 2s infinite;
-    text-align: center;
-    font-size: 1.8rem;
-    color: #B0E0E6;  /* 冰蓝色 */
-    text-shadow: 0 0 5px rgba(0,0,0,0.7);
-    font-family: 'Papyrus', fantasy;
-    margin-bottom: 0.5rem !important;
-    padding: 0.8rem;
-    background: rgba(0,0,0,0.3);
-    border-radius: 10px;
-    backdrop-filter: blur(5px);
-}}
-
-/* 紧凑布局调整 */
-div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
-    gap: 0.2rem !important;
-}}
-h1 {{
-    margin-top: 0.2rem !important;
-}}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 3. 添加跳动的文字（挪德卡莱风格） =====
-st.markdown("""
-<div class="bouncing-text">
-    我想回到月亮上去......那个书写有我故事的家。
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 4. 雪花飘落动画 =====
-st.markdown("""
-<style>
-@keyframes snow-fall {
-    0% { top: -50px; opacity: 0; }
-    20% { opacity: 1; }
-    100% { top: 100vh; opacity: 0; }
-}
-.snowflake {
-    position: fixed;
-    width: 8px;
-    height: 8px;
-    background: radial-gradient(circle, #FFFFFF 0%, #B0E0E6 100%);
-    border-radius: 50%;
-    animation: snow-fall linear infinite;
-    z-index: 1000;
-    pointer-events: none;
-    filter: blur(0.5px);
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成40片雪花
-for _ in range(40):
-    left = random.uniform(0, 100)
-    size = random.uniform(3, 10)
-    duration = random.uniform(5, 15)
-    delay = random.uniform(0, 20)
-    st.markdown(
-        f'<div class="snowflake" style="left: {left}%; width: {size}px; height: {size}px; animation-duration: {duration}s; animation-delay: {delay}s;"></div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 5. 战纹与月亮装饰 =====
-# 右下角固定图标：月亮 + 剑（冰蓝色）
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #B0E0E6; text-shadow: 0 0 10px #87CEEB;">
-    🌙 ⚔️
-</div>
-""", unsafe_allow_html=True)
-
-# ===== 6. 音乐播放 =====
-st.write("# ❄️ 挪德卡莱")
-
-if st.button("🎵 点击播放"):
-    # 播放音乐（请将音乐文件放在 music/ 目录下）
-    st.audio("music/挪德卡莱音乐.mp3", format="audio/mp3")
-
-# ===== 7. MV播放 =====
-st.write("### 🌨️ 挪德卡莱风光")
-st.video("music/挪德卡莱宣传片.mp4")
-
-# ===== 8. 挪德卡莱特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #B0E0E6; font-family: 'Papyrus', fantasy; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
-    「月亮的祝福，会在你需要的时候降临」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-import random
-
-# ===== 1. 设置至冬风格页面 =====
-st.set_page_config(
-    page_title="至冬国 Coming Soon",
-    page_icon="❄️",
-    layout="wide"
-)
-
-# ===== 2. 至冬风格背景（冰雪渐变） =====
-st.markdown("""
-<style>
-.stApp {
-    background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 50%, #80DEEA 100%);
-}
-
-@keyframes blizzard {
-    0% { opacity: 0; }
-    10% { opacity: 0.8; }
-    100% { opacity: 0; }
-}
-.blizzard {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: white;
-    animation: blizzard 5s infinite;
-    pointer-events: none;
-    z-index: -1;
-}
-</style>
-<div class="blizzard"></div>
-""", unsafe_allow_html=True)
-
-# ===== 3. 雪花飘落动画 =====
-st.markdown("""
-<style>
-@keyframes snow-fall {
-    0% { 
-        top: -50px; 
-        transform: rotate(0deg) translateX(0);
-        opacity: 0;
-    }
-    10% {
-        opacity: 1;
-    }
-    90% {
-        opacity: 1;
-    }
-    100% { 
-        top: 100vh; 
-        transform: rotate(360deg) translateX(50px);
-        opacity: 0;
-    }
-}
-.snowflake {
-    position: fixed;
-    font-size: 24px;
-    animation: snow-fall linear infinite;
-    z-index: 1000;
-    text-shadow: 0 0 5px rgba(0,0,0,0.1);
-    pointer-events: none;
-    color: white;
-}
-</style>
-""", unsafe_allow_html=True)
-
-# 生成40片雪花
-for _ in range(40):
-    left = random.uniform(-5, 105)
-    duration = random.uniform(10, 25)
-    delay = random.uniform(0, 20)
-    size = random.uniform(16, 32)
-    st.markdown(
-        f'<div class="snowflake" style="left: {left}%; font-size: {size}px; animation-duration: {duration}s; animation-delay: {delay}s;">❄️</div>',
-        unsafe_allow_html=True
-    )
-
-# ===== 4. 愚人众标志装饰 =====
-st.markdown("""
-<div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000;">❄️</div>
-""", unsafe_allow_html=True)
-
-# ===== 5. 主视觉内容 =====
-st.markdown("""
-<div style="text-align: center; margin-top: 15vh;">
-    <h1 style="font-size: 4rem; color: #01579B; margin-bottom: 2rem;">至冬国</h1>
-    <div style="font-size: 3rem; color: #0277BD; font-weight: bold; 
-                animation: fadeIn 2s ease-in-out;">
-        尽情期待
+        """
+    <div style="padding: 20px;">
+    <h3 style="color: #555;">这是一个不同以往的传奇故事：</h3>
+    <ul style="font-size: 1.1rem; line-height: 2;">
+    <li><b style="color: #00CED1;">见证自由的囚笼</b> - 蒙德的风吹散了旧日的枷锁</li>
+    <li><b style="color: #FFD700;">目睹契约的陨落</b> - 璃月的磐石终将风化</li>
+    <li><b style="color: #9370DB;">跨越永恒的封锁</b> - 稻妻的雷光划破长夜</li>
+    <li><b style="color: #32CD32;">触碰智慧的边界</b> - 须弥的雨林藏着禁忌</li>
+    <li><b style="color: #1E90FF;">审判正义的罪孽</b> - 枫丹的法庭上演闹剧</li>
+    <li><b style="color: #FF69B4;">助燃战争的余烬</b> - 纳塔的火焰永不熄灭</li>
+    <li><b style="color: #FF1493;">抵达爱的理想乡</b> - 至冬的冰雪终将融化</li>
+    </ul>
     </div>
-</div>
-
-<style>
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-</style>
-""", unsafe_allow_html=True)
-
-# ===== 6. 特色文字 =====
-st.markdown("---")
-st.markdown("""
-<div style="text-align: center; font-size: 24px; color: #0288D1; font-family: 'Georgia', serif;">
-    「尽情期待」
-</div>
-""", unsafe_allow_html=True)
-
-import streamlit as st
-from pathlib import Path
-import base64
-from streamlit.components.v1 import html
-
-# ---------- 页面配置 ----------
-st.set_page_config(page_title="提瓦特旅行纪 · 主页")
-
-# ---------- 背景图 ----------
-def get_img_base64(img_path: str) -> str:
-    img = Path(img_path)
-    return base64.b64encode(img.read_bytes()).decode() if img.exists() else ""
-
-bg_base64 = get_img_base64("images/原神.jpg")
-st.markdown(
-    f"""
-    <style>
-    .stApp {{
-        background-image: linear-gradient(rgba(255,255,255,0.3), rgba(255,255,255,0.3)),
-                          url("data:image/jpg;base64,{bg_base64}");
-        background-size: cover; background-position: center;
-    }}
-    .main .block-container {{
-        background-color: rgba(255,255,255,0.8);
-        border-radius: 15px; padding: 2rem; margin-top: 2rem; backdrop-filter: blur(3px);
-    }}
-    h1 {{ color: #333 !important; }}
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-# ---------- 音乐 ----------
-def autoplay_audio(file_path: str):
-    if not Path(file_path).exists():
-        return
-    b64 = base64.b64encode(Path(file_path).read_bytes()).decode()
-    html(
-        f"""
-        <audio id="bgMusic" autoplay loop style="display:none">
-          <source src="data:audio/mp3;base64,{b64}" type="audio/mp3">
-        </audio>
-        <script>
-        document.addEventListener('DOMContentLoaded', () => {{
-            const a = document.getElementById('bgMusic');
-            a.volume = 0.6;
-            a.play().catch(() => {{
-                document.getElementById('musicHint').style.display = 'block';
-            }});
-        }});
-        </script>
-        <div id="musicHint" style="display:none;position:fixed;bottom:20px;right:20px;
-             background:white;padding:10px;border-radius:10px;cursor:pointer"
-             onclick="this.style.display='none';document.getElementById('bgMusic').play();">
-            ▶️ 点击播放音乐
-        </div>
-        """
+        """,
+        unsafe_allow_html=True,
     )
 
-autoplay_audio("music/主题曲《经过》.mp3")
+# ========== 蒙德页面 ==========
+def mondstadt_page():
+    def get_base64_of_image(file_path):
+        with open(file_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    
+    background_image = get_base64_of_image("images/蒙德.jpg")
+    
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background-image: url("data:image/jpg;base64,{background_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: -1;
+    }}
+    @keyframes bounce {{
+        0%, 100% {{ transform: translateY(0); }}
+        50% {{ transform: translateY(-8px); }}
+    }}
+    .bouncing-text {{
+        animation: bounce 2s infinite;
+        text-align: center;
+        font-size: 1.8rem;
+        color: #2d5d8e;
+        text-shadow: 0 0 5px rgba(255,255,255,0.7);
+        font-family: 'Times New Roman', serif;
+        margin-bottom: 0.5rem !important;
+        padding: 0.8rem;
+        background: rgba(255,255,255,0.2);
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }}
+    div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
+        gap: 0.2rem !important;
+    }}
+    h1 {{
+        margin-top: 0.2rem !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="bouncing-text">
+        守护自由城邦千年的巨龙，终于对自由产生了迷茫。被「自由」之神命令的自由，还能称之为自由吗？
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes windmill-rotate {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .windmill {
+        position: fixed;
+        font-size: 40px;
+        animation: windmill-rotate 8s linear infinite;
+        z-index: 1000;
+        text-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    windmill_positions = [(10, 15), (85, 25), (20, 70), (75, 60)]
+    for left, top in windmill_positions:
+        speed = random.uniform(6, 10)
+        st.markdown(
+            f'<div class="windmill" style="left: {left}%; top: {top}%; animation-duration: {speed}s;">🎡</div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <style>
+    @keyframes dandelion-fall {
+        0% { top: -50px; transform: rotate(0deg) translateX(0); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { top: 100vh; transform: rotate(120deg) translateX(30px); opacity: 0; }
+    }
+    .dandelion {
+        position: fixed;
+        font-size: 18px;
+        animation: dandelion-fall linear infinite;
+        z-index: 999;
+        pointer-events: none;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for _ in range(25):
+        left = random.uniform(-5, 105)
+        duration = random.uniform(12, 25)
+        delay = random.uniform(0, 20)
+        st.markdown(
+            f'<div class="dandelion" style="left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">🌾</div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #2d5d8e;">🛡️</div>
+    """, unsafe_allow_html=True)
+    
+    st.write("# 🍃 蒙德音乐")
+    
+    if st.button("🎵 点击播放"):
+        st.audio("music/蒙德音乐.mp3", format="audio/mp3")
+        st.markdown("""
+        <style>
+        @keyframes wind-effect {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        .wind-active {
+            animation: wind-effect 2s linear;
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+        }
+        </style>
+        <script>
+        document.body.classList.add('wind-active');
+        setTimeout(() => { document.body.classList.remove('wind-active'); }, 2000);
+        </script>
+        """, unsafe_allow_html=True)
+    
+    st.write("### 🎵 蒙德宣传片")
+    st.video("music/蒙德宣传片.mp4")
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #2d5d8e; font-family: 'Times New Roman', serif; text-shadow: 0 0 3px rgba(255,255,255,0.5);">
+        「终点并不意味着一切，在抵达终点之前，用你的眼睛，多多观察这个世界吧。」
+    </div>
+    """, unsafe_allow_html=True)
 
-# ---------- 正文 ----------
-st.write("# 提瓦特旅行纪")
+# ========== 璃月页面 ==========
+def liyue_page():
+    def get_base64_of_image(file_path):
+        with open(file_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    
+    background_image = get_base64_of_image("images/璃月.jpg")
+    
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background-image: url("data:image/jpg;base64,{background_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: -1;
+    }}
+    @keyframes bounce {{
+        0%, 100% {{ transform: translateY(0); }}
+        50% {{ transform: translateY(-8px); }}
+    }}
+    .bouncing-text {{
+        animation: bounce 2s infinite;
+        text-align: center;
+        font-size: 1.8rem;
+        color: #f5d742;
+        text-shadow: 0 0 5px rgba(0,0,0,0.7);
+        font-family: 'SimSun', serif;
+        margin-bottom: 0.5rem !important;
+        padding: 0.8rem;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }}
+    div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
+        gap: 0.2rem !important;
+    }}
+    h1 {{
+        margin-top: 0.2rem !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="bouncing-text">
+        众目睽睽之下，「契约」之神遭人谋杀。在最后的时刻，他将签订终结一切契约的契约。
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes lantern-rise {
+        0% { bottom: -50px; transform: scale(0.5); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { bottom: 100vh; transform: scale(1.2); opacity: 0; }
+    }
+    .lantern {
+        position: fixed;
+        font-size: 28px;
+        animation: lantern-rise ease-in infinite;
+        z-index: 1000;
+        text-shadow: 0 0 15px #ff6b6b;
+        pointer-events: none;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for _ in range(20):
+        left = random.uniform(-5, 105)
+        duration = random.uniform(15, 25)
+        delay = random.uniform(0, 30)
+        st.markdown(
+            f'<div class="lantern" style="left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">🏮</div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #f5d742;">⛩️</div>
+    """, unsafe_allow_html=True)
+    
+    st.write("# 🏮 璃月音乐")
+    
+    if st.button("🎵 点击播放"):
+        st.audio("music/璃月音乐.mp3", format="audio/mp3")
+    
+    st.write("### 🎇 璃月风光")
+    st.video("music/璃月宣传片.mp4")
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #f5d742; font-family: 'SimSun', serif; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
+        「璃月千年，契约永存」
+    </div>
+    """, unsafe_allow_html=True)
 
+# ========== 稻妻页面 ==========
+def inazuma_page():
+    def get_base64_of_image(file_path):
+        with open(file_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    
+    background_image = get_base64_of_image("images/稻妻.jpg")
+    
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background-image: url("data:image/jpg;base64,{background_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: -1;
+    }}
+    @keyframes bounce {{
+        0%, 100% {{ transform: translateY(0); }}
+        50% {{ transform: translateY(-10px); }}
+    }}
+    .bouncing-text {{
+        animation: bounce 2s infinite;
+        text-align: center;
+        font-size: 1.8rem;
+        color: #ff66b2;
+        text-shadow: 0 0 8px rgba(0,0,0,0.7);
+        font-family: 'MS Mincho', serif;
+        margin-bottom: 2rem;
+        padding: 1rem;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+    }}
+    @keyframes lightning {{
+        0% {{ opacity: 0; }}
+        2% {{ opacity: 0.6; }}
+        4% {{ opacity: 0; }}
+        30% {{ opacity: 0; }}
+        32% {{ opacity: 0.3; }}
+        34% {{ opacity: 0; }}
+        100% {{ opacity: 0; }}
+    }}
+    .lightning {{
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        animation: lightning 8s infinite;
+        pointer-events: none;
+        z-index: -1;
+    }}
+    </style>
+    <div class="lightning"></div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="bouncing-text">
+        将军长生不灭，幕府锁国之期亦无尽头。追求「永恒」之神，在世人眼中见到了怎样的永恒？
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes sakura-fall {
+        0% { top: -50px; transform: rotate(0deg) translateX(0); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { top: 100vh; transform: rotate(360deg) translateX(50px); opacity: 0; }
+    }
+    .sakura {
+        position: fixed;
+        font-size: 24px;
+        animation: sakura-fall linear infinite;
+        z-index: 1000;
+        text-shadow: 0 0 5px #ff66b2;
+        pointer-events: none;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for _ in range(30):
+        left = random.uniform(-5, 105)
+        duration = random.uniform(10, 20)
+        delay = random.uniform(0, 15)
+        st.markdown(
+            f'<div class="sakura" style="left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">🌸</div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 40px; z-index: 1000; color: #ff66b2;">⛩️</div>
+    """, unsafe_allow_html=True)
+    
+    st.write("# ⚡ 稻妻音乐")
+    
+    if st.button("🎵 点击播放"):
+        st.audio("music/稻妻音乐.mp3", format="audio/mp3")
+    
+    st.write("### 🎆 稻妻宣传片")
+    st.video("music/稻妻宣传片.mp4")
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #ff66b2; font-family: 'MS Mincho', serif; text-shadow: 0 0 5px rgba(0,0,0,0.5);">
+        「浮世景色百千年依旧，人之在世却如白露与泡影。」
+    </div>
+    """, unsafe_allow_html=True)
 
-# ---------- 故事描述（去掉了重复国家列表） ----------
-st.markdown(
-    """
-<div style="padding: 20px;">
-<h3 style="color: #555;">这是一个不同以往的传奇故事：</h3>
-<ul style="font-size: 1.1rem; line-height: 2;">
-<li><b style="color: #00CED1;">见证自由的囚笼</b> - 蒙德的风吹散了旧日的枷锁</li>
-<li><b style="color: #FFD700;">目睹契约的陨落</b> - 璃月的磐石终将风化</li>
-<li><b style="color: #9370DB;">跨越永恒的封锁</b> - 稻妻的雷光划破长夜</li>
-<li><b style="color: #32CD32;">触碰智慧的边界</b> - 须弥的雨林藏着禁忌</li>
-<li><b style="color: #1E90FF;">审判正义的罪孽</b> - 枫丹的法庭上演闹剧</li>
-<li><b style="color: #FF69B4;">助燃战争的余烬</b> - 纳塔的火焰永不熄灭</li>
-<li><b style="color: #FF1493;">抵达爱的理想乡</b> - 至冬的冰雪终将融化</li>
-</ul>
-</div>
-    """,
-    unsafe_allow_html=True,
-)
+# ========== 须弥页面 ==========
+def sumeru_page():
+    def get_base64_of_image(file_path):
+        with open(file_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    
+    background_image = get_base64_of_image("images/须弥.jpg")
+    
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background-image: url("data:image/jpg;base64,{background_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: -1;
+    }}
+    @keyframes bounce {{
+        0%, 100% {{ transform: translateY(0); }}
+        50% {{ transform: translateY(-8px); }}
+    }}
+    .bouncing-text {{
+        animation: bounce 2s infinite;
+        text-align: center;
+        font-size: 1.8rem;
+        color: #2e8b57;
+        text-shadow: 0 0 5px rgba(0,0,0,0.7);
+        font-family: 'Georgia', serif;
+        margin-bottom: 0.5rem !important;
+        padding: 0.8rem;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }}
+    div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
+        gap: 0.2rem !important;
+    }}
+    h1 {{
+        margin-top: 0.2rem !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="bouncing-text">
+        智慧是「智慧」之神的敌人，知识是无知之海表面漂浮的诱饵。学城的学者正在催生愚行，而神的智慧对此并无意见。
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes knowledge-orbit {
+        0% { transform: rotate(0deg) translateX(80px) rotate(0deg); opacity: 0; }
+        50% { opacity: 1; }
+        100% { transform: rotate(360deg) translateX(80px) rotate(-360deg); opacity: 0; }
+    }
+    .knowledge-orbit {
+        position: fixed;
+        font-size: 18px;
+        animation: knowledge-orbit linear infinite;
+        z-index: 1000;
+        pointer-events: none;
+        color: #2e8b57;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for i in range(5):
+        top = random.uniform(20, 80)
+        left = random.uniform(20, 80)
+        duration = random.uniform(30, 60)
+        delay = random.uniform(0, 15)
+        st.markdown(
+            f'<div class="knowledge-orbit" style="top: {top}%; left: {left}%; animation-duration: {duration}s; animation-delay: {delay}s;">✧</div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #2e8b57;">🏛️</div>
+    """, unsafe_allow_html=True)
+    
+    st.write("# 📚 须弥音乐")
+    
+    if st.button("🎵 点击播放"):
+        st.audio("music/须弥音乐.mp3", format="audio/mp3")
+    
+    st.write("### 🏜️ 须弥宣传片")
+    st.video("music/须弥宣传片.mp4")
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #2e8b57; font-family: 'Georgia', serif; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
+        「让世界，彻底遗忘我」
+    </div>
+    """, unsafe_allow_html=True)
+
+# ========== 枫丹页面 ==========
+def fontaine_page():
+    def get_base64_of_image(file_path):
+        with open(file_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    
+    background_image = get_base64_of_image("images/枫丹.jpg")
+    
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background-image: url("data:image/jpg;base64,{background_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: -1;
+    }}
+    @keyframes bounce {{
+        0%, 100% {{ transform: translateY(0); }}
+        50% {{ transform: translateY(-8px); }}
+    }}
+    .bouncing-text {{
+        animation: bounce 2s infinite;
+        text-align: center;
+        font-size: 1.8rem;
+        color: #fffacd;
+        text-shadow: 0 0 5px rgba(0,0,0,0.7);
+        font-family: 'Times New Roman', serif;
+        margin-bottom: 0.5rem !important;
+        padding: 0.8rem;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }}
+    div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
+        gap: 0.2rem !important;
+    }}
+    h1 {{
+        margin-top: 0.2rem !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="bouncing-text">
+        「正义」之神热爱法庭上的一切闹剧，甚至渴求审判诸神。但她非常明白，唯有「天理」不可与之为敌。
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes water-ripple {
+        0% { transform: scale(0); opacity: 0.8; }
+        100% { transform: scale(3); opacity: 0; }
+    }
+    .water-ripple {
+        position: fixed;
+        border: 2px solid rgba(255,255,255,0.3);
+        border-radius: 50%;
+        animation: water-ripple 4s infinite;
+        pointer-events: none;
+        z-index: -1;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for _ in range(5):
+        size = random.randint(100, 300)
+        left = random.uniform(0, 100)
+        top = random.uniform(0, 100)
+        delay = random.uniform(0, 4)
+        st.markdown(
+            f'<div class="water-ripple" style="width: {size}px; height: {size}px; left: {left}%; top: {top}%; animation-delay: {delay}s;"></div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #fffacd;">🎭</div>
+    """, unsafe_allow_html=True)
+    
+    st.write("# 🎻 枫丹歌剧")
+    
+    if st.button("🎵 点击播放"):
+        st.audio("music/枫丹音乐.mp3", format="audio/mp3")
+    
+    st.write("### 🏛️ 枫丹宣传片")
+    st.video("music/枫丹宣传片.mp4")
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #fffacd; font-family: 'Times New Roman', serif; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
+        「一直以来辛苦你了，请如我理想中那样，以人类的身份，幸福地活下去吧。」
+    </div>
+    """, unsafe_allow_html=True)
+
+# ========== 纳塔页面 ==========
+def natlan_page():
+    def get_base64_of_image(file_path):
+        with open(file_path, "rb") as img_file:
+            return base64.b64encode(img_file.read()).decode()
+    
+    background_image = get_base64_of_image("images/纳塔.jpg")
+    
+    st.markdown(f"""
+    <style>
+    .stApp {{
+        background-image: url("data:image/jpg;base64,{background_image}");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+    }}
+    .stApp::before {{
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: -1;
+    }}
+    @keyframes bounce {{
+        0%, 100% {{ transform: translateY(0); }}
+        50% {{ transform: translateY(-8px); }}
+    }}
+    .bouncing-text {{
+        animation: bounce 2s infinite;
+        text-align: center;
+        font-size: 1.8rem;
+        color: #FFD700;
+        text-shadow: 0 0 5px rgba(0,0,0,0.7);
+        font-family: 'Papyrus', fantasy;
+        margin-bottom: 0.5rem !important;
+        padding: 0.8rem;
+        background: rgba(0,0,0,0.3);
+        border-radius: 10px;
+        backdrop-filter: blur(5px);
+    }}
+    div[data-testid="stVerticalBlock"] > div:has(> div[data-testid="stVerticalBlock"]) {{
+        gap: 0.2rem !important;
+    }}
+    h1 {{
+        margin-top: 0.2rem !important;
+    }}
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div class="bouncing-text">
+        战争的规则刻写在生物体内，败者成为战火的余烬，而胜者重燃。「战争」之神将这秘密告知旅人，因为她有这样做的理由。
+    </div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes ember-fall {
+        0% { top: -50px; opacity: 0; }
+        20% { opacity: 1; }
+        100% { top: 100vh; opacity: 0; }
+    }
+    .ember {
+        position: fixed;
+        width: 8px;
+        height: 8px;
+        background: radial-gradient(circle, #FF8C00 0%, #FF4500 100%);
+        border-radius: 50%;
+        animation: ember-fall linear infinite;
+        z-index: 1000;
+        pointer-events: none;
+        filter: blur(0.5px);
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for _ in range(40):
+        left = random.uniform(0, 100)
+        size = random.uniform(3, 10)
+        duration = random.uniform(5, 15)
+        delay = random.uniform(0, 20)
+        st.markdown(
+            f'<div class="ember" style="left: {left}%; width: {size}px; height: {size}px; animation-duration: {duration}s; animation-delay: {delay}s;"></div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000; color: #FFD700;">⚔️</div>
+    """, unsafe_allow_html=True)
+    
+    st.write("# 🔥 纳塔战歌")
+    
+    if st.button("🎵 点击播放"):
+        st.audio("music/纳塔音乐.mp3", format="audio/mp3")
+    
+    st.write("### 🌋 纳塔风光")
+    st.video("music/纳塔宣传片.mp4")
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #FFD700; font-family: 'Papyrus', fantasy; text-shadow: 0 0 3px rgba(0,0,0,0.7);">
+        「为了纳塔！」
+    </div>
+    """, unsafe_allow_html=True)
+
+# ========== 至冬页面 ==========
+def snezhnaya_page():
+    st.markdown("""
+    <style>
+    .stApp {
+        background: linear-gradient(135deg, #E0F7FA 0%, #B2EBF2 50%, #80DEEA 100%);
+    }
+    @keyframes blizzard {
+        0% { opacity: 0; }
+        10% { opacity: 0.8; }
+        100% { opacity: 0; }
+    }
+    .blizzard {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: white;
+        animation: blizzard 5s infinite;
+        pointer-events: none;
+        z-index: -1;
+    }
+    </style>
+    <div class="blizzard"></div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <style>
+    @keyframes snow-fall {
+        0% { top: -50px; transform: rotate(0deg) translateX(0); opacity: 0; }
+        10% { opacity: 1; }
+        90% { opacity: 1; }
+        100% { top: 100vh; transform: rotate(360deg) translateX(50px); opacity: 0; }
+    }
+    .snowflake {
+        position: fixed;
+        font-size: 24px;
+        animation: snow-fall linear infinite;
+        z-index: 1000;
+        text-shadow: 0 0 5px rgba(0,0,0,0.1);
+        pointer-events: none;
+        color: white;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    for _ in range(40):
+        left = random.uniform(-5, 105)
+        duration = random.uniform(10, 25)
+        delay = random.uniform(0, 20)
+        size = random.uniform(16, 32)
+        st.markdown(
+            f'<div class="snowflake" style="left: {left}%; font-size: {size}px; animation-duration: {duration}s; animation-delay: {delay}s;">❄️</div>',
+            unsafe_allow_html=True
+        )
+    
+    st.markdown("""
+    <div style="position: fixed; bottom: 20px; right: 20px; font-size: 50px; z-index: 1000;">❄️</div>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+    <div style="text-align: center; margin-top: 15vh;">
+        <h1 style="font-size: 4rem; color: #01579B; margin-bottom: 2rem;">至冬国</h1>
+        <div style="font-size: 3rem; color: #0277BD; font-weight: bold; 
+                    animation: fadeIn 2s ease-in-out;">
+            尽情期待
+        </div>
+    </div>
+    <style>
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.markdown("---")
+    st.markdown("""
+    <div style="text-align: center; font-size: 24px; color: #0288D1; font-family: 'Georgia', serif;">
+        「尽情期待」
+    </div>
+    """, unsafe_allow_html=True)
+
+# ========== 页面路由 ==========
+if st.session_state.page == "home":
+    home_page()
+elif st.session_state.page == "mondstadt":
+    mondstadt_page()
+elif st.session_state.page == "liyue":
+    liyue_page()
+elif st.session_state.page == "inazuma":
+    inazuma_page()
+elif st.session_state.page == "sumeru":
+    sumeru_page()
+elif st.session_state.page == "fontaine":
+    fontaine_page()
+elif st.session_state.page == "natlan":
+    natlan_page()
+elif st.session_state.page == "snezhnaya":
+    snezhnaya_page()
